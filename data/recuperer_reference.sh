@@ -15,12 +15,22 @@ if h.hexdigest() != sys.argv[2]:
     sys.exit("Empreinte SHA-256 incorrecte. Vérifier le fichier avant de poursuivre.")
 PY
 }
-if [[ ! -e "$f" ]]; then
+pointeur_lfs() {
+    [[ -f "$f" && $(wc -c < "$f") -lt 256 ]] &&
+    grep -Fxq 'version https://git-lfs.github.com/spec/v1' "$f" &&
+    grep -Fxq "oid sha256:$empreinte" "$f" &&
+    grep -Fxq 'size 994811891' "$f"
+}
+if [[ ! -e "$f" ]] || pointeur_lfs; then
     tmp=$(mktemp "./$f.XXXXXX")
     trap 'rm -f "$tmp"' EXIT
     curl --fail --location --retry 3 --output "$tmp" "$url"
     verifier "$tmp"
-    mv -n "$tmp" "$f"
+    if pointeur_lfs; then
+        mv "$tmp" "$f"
+    else
+        mv -n "$tmp" "$f"
+    fi
 fi
 verifier "$f"
 echo "FASTA vérifié : $f"

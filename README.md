@@ -8,7 +8,7 @@ Le [script Bash](codes/pipeline_gbs.sh) transforme un lot de lectures FASTQ en u
 
 [Wiki et journal de bord](WIKI.md) · [Rapport SnpEff](results/snpeff.html) · [VCF annoté](results/variants.annotated.vcf) · [Rapport MultiQC](results/multiqc_report.html) · [Fichier VCF](results/variants.vcf) · [Statistiques](results/variants.stats.txt) · [Journal](log/pipeline.log)
 
-Pour consulter les rapports HTML depuis GitHub, télécharger les fichiers puis les ouvrir dans un navigateur. Le FASTQ est inclus. Après clonage, exécuter `bash data/recuperer_reference.sh` pour récupérer le [FASTA original](https://github.com/JPhilippeBeaulieu/BVG-Devoir2/releases/download/reference-v1/Gmax_275_v2.0.fa) et vérifier son empreinte. Le test synthétique est autonome.
+Pour consulter les rapports HTML depuis GitHub, télécharger les fichiers puis les ouvrir dans un navigateur. Le FASTQ est inclus et le FASTA est suivi par Git LFS. Après clonage, exécuter `bash data/recuperer_reference.sh` pour vérifier ou récupérer le [FASTA original](https://github.com/JPhilippeBeaulieu/BVG-Devoir2/releases/download/reference-v1/Gmax_275_v2.0.fa) et vérifier son empreinte. Le test synthétique est autonome.
 
 ## Sommaire
 
@@ -41,7 +41,13 @@ Devoir2/
 │   ├── Wm82.a2.v1.gff3.gz            # Modèles de gènes adaptés au FASTA
 │   ├── annotation/ordre_reference.txt # Ordre des séquences du FASTA du devoir
 │   ├── annotation/identifiants.tsv   # Correspondance des séquences
-│   └── Gmax_275_v2.0.fa              # FASTA téléchargé depuis la Release
+│   ├── glyma.Wm82.gnm2.ann1.RVB6.gene_models_main.gff3.gz  # GFF3 source
+│   ├── Gmax_275_v2.0.fa              # FASTA original (Git LFS)
+│   ├── Gmax_275_v2.0.fa.amb          # Index d’origine
+│   ├── Gmax_275_v2.0.fa.ann          # Index d’origine
+│   ├── Gmax_275_v2.0.fa.fai          # Index d’origine
+│   ├── Gmax_275_v2.0.fa.pac          # Index d’origine (Git LFS)
+│   └── Gmax_275_v2.0.fa.sa           # Index d’origine (Git LFS)
 ├── exemples/
 │   ├── entrees/
 │   │   ├── test.fastq                # 40 lectures synthétiques
@@ -69,7 +75,7 @@ Devoir2/
 
 Le jeu synthétique permet de tester le pipeline indépendamment des données du cours. Pour reproduire l’analyse du soja, placer les fichiers indiqués dans la section [Données d’entrée](#données-dentrée) dans `data/`.
 
-Les environnements locaux, les index du génome, les lectures intermédiaires, les BAM et les anciennes exécutions restent sur le poste de travail. Le pipeline recrée les fichiers d’analyse lors de son exécution.
+Les environnements locaux, les index reconstruits par le pipeline, les lectures intermédiaires, les BAM et les anciennes exécutions restent sur le poste de travail. Le pipeline recrée les fichiers d’analyse lors de son exécution.
 
 ### Cas d’utilisation
 
@@ -217,7 +223,7 @@ squeue -u "$USER"
 
 Si le dossier `Devoir2` est déjà présent sur l’ordinateur, ouvrir un terminal à sa racine et passer à [l’installation des logiciels](#installation-des-logiciels).
 
-Dans un terminal, se placer dans le répertoire qui accueillera le projet, puis cloner le [dépôt de l’équipe](https://github.com/JPhilippeBeaulieu/BVG-Devoir2).
+Pour récupérer tous les fichiers, installer [Git LFS](https://git-lfs.com/) puis exécuter `git lfs install` avant de cloner le dépôt. Si le dépôt est déjà cloné, exécuter `git lfs pull` à sa racine. Les trois fichiers LFS représentent environ 1,61 Gio. Sans Git LFS, la commande de secours ci-dessous suffit pour récupérer le FASTA nécessaire à l’analyse.
 
 ```bash
 git clone https://github.com/JPhilippeBeaulieu/BVG-Devoir2.git Devoir2
@@ -231,13 +237,13 @@ pwd
 ls README.md environment.yml codes/pipeline_gbs.sh
 ```
 
-Le clone contient le FASTQ, la table des codes-barres et les modèles de gènes. Le [FASTA original de 949 Mio](https://github.com/JPhilippeBeaulieu/BVG-Devoir2/releases/download/reference-v1/Gmax_275_v2.0.fa) est hébergé sur GitHub dans la Release `reference-v1`. Depuis la racine du projet, avec Python 3 et curl disponibles, lancer cette commande avant l’analyse du soja.
+Le [dossier data](data/README.md) décrit les fichiers du clone et les anciens index à ne pas réutiliser. Le [FASTA original de 949 Mio](https://github.com/JPhilippeBeaulieu/BVG-Devoir2/releases/download/reference-v1/Gmax_275_v2.0.fa) est hébergé sur GitHub dans la Release `reference-v1`. Depuis la racine du projet, avec Python 3 et curl disponibles, lancer cette commande avant l’analyse du soja.
 
 ```bash
 bash data/recuperer_reference.sh
 ```
 
-Cette commande vérifie aussi un FASTA déjà présent sans le remplacer. Le test synthétique reste autonome.
+Cette commande conserve un FASTA existant et remplace uniquement un pointeur LFS correspondant à la référence attendue après validation du téléchargement. Le test synthétique reste autonome.
 
 ### Installation des logiciels
 

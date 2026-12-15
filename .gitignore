@@ -24,3 +24,10 @@ results/sabre_barcodes.tsv
 !/exemples/sortie/variants.vcf
 !/exemples/sortie/journal.log
 soja.fna.gz
+!/data/Gmax_275_v2.0.fa
+!/data/Gmax_275_v2.0.fa.amb
+!/data/Gmax_275_v2.0.fa.ann
+!/data/Gmax_275_v2.0.fa.fai
+!/data/Gmax_275_v2.0.fa.pac
+!/data/Gmax_275_v2.0.fa.sa
+!/data/glyma.Wm82.gnm2.ann1.RVB6.gene_models_main.gff3.gz
