@@ -1,0 +1,5 @@
+# id: sabre_gbs
+# section_name: Démultiplexage avec Sabre
+# plot_type: table
+Lot	Total	Attribuées	Non attribuées	Non attribuées (%)
+GBS	250000	108328	141672	56.67

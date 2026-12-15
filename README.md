@@ -10,6 +10,8 @@ Le [script Bash](codes/pipeline_gbs.sh) transforme un lot de lectures FASTQ en u
 
 Pour consulter les rapports HTML depuis GitHub, télécharger les fichiers puis les ouvrir dans un navigateur. Le FASTQ est inclus et le FASTA est suivi par Git LFS. Après clonage, exécuter `bash data/recuperer_reference.sh` pour vérifier ou récupérer le [FASTA original](https://github.com/JPhilippeBeaulieu/BVG-Devoir2/releases/download/reference-v1/Gmax_275_v2.0.fa) et vérifier son empreinte. Le test synthétique est autonome.
 
+[FastQC avant découpage](results/FC20150701_1_fastqc.html) · [FastQC après découpage](results/trimmed_fastqc.html) · [48 rapports individuels](results/fastqc_post_trim/)
+
 ## Sommaire
 
 | Parcours | Accès direct |
@@ -57,10 +59,17 @@ Devoir2/
 │       ├── variants.vcf              # SNP attendu à la position 501
 │       └── journal.log               # Exécution du test
 ├── log/
+│   ├── fastqc_global.log             # Contrôle global après découpage
 │   ├── annotation.log                # Exécution de SnpEff
 │   └── pipeline.log                  # Journal détaillé de l’analyse du soja
 └── results/
     ├── FC20150701_1_fastqc.html      # Qualité du lot brut
+    ├── trimmed_fastqc.html           # Qualité des 97 201 lectures conservées
+    ├── fastqc_pre_trim/              # Rapport initial et archive FastQC
+    ├── fastqc_post_trim/             # 48 rapports individuels et leurs archives
+    ├── alignment/                    # Statistiques flagstat des 48 échantillons
+    ├── multiqc_report_data/          # Données détaillées du rapport
+    ├── qc/                           # Encodage et bilan de démultiplexage
     ├── multiqc_report.html           # Synthèse des contrôles qualité
     ├── echantillons.tsv              # Statut des 48 échantillons
     ├── variants.vcf                  # Appel conjoint des variants
@@ -93,7 +102,7 @@ Le script traite des lectures simples (*single-end*) avec un code-barres au déb
 | 2. Qualité initiale | FastQC mesure notamment la qualité par base, le GC et les séquences surreprésentées. | `fastqc_pre_trim/` et copie HTML à la racine |
 | 3. Démultiplexage | Sabre attribue chaque lecture par correspondance exacte et retire son code-barres. | `demultiplexed/`, `unknown.fastq` |
 | 4. Référence | BWA et SAMtools préparent les index nécessaires à l'alignement et à l'appel. | `reference/` |
-| 5. Découpage | Cutadapt retire l'adaptateur, coupe les bases de faible qualité et filtre les lectures courtes. FastQC contrôle chaque lot retenu. | `trimmed_reads/`, `fastqc_post_trim/` |
+| 5. Découpage | Cutadapt retire l'adaptateur, coupe les bases de faible qualité et filtre les lectures courtes. FastQC contrôle chaque lot retenu et produit un rapport global distinct. Seul ce dernier contrôle regroupe les lectures, sans modifier les alignements. | `trimmed_reads/`, `fastqc_post_trim/` |
 | 6. Alignement | BWA-MEM attribue un groupe de lectures à chaque échantillon. SAMtools trie, contrôle, indexe et compte les alignements. | `alignment/*.sorted.bam`, `.csi`, `.flagstat.txt` |
 | 7. Appel conjoint | BCFtools mpileup et call produisent les SNP et indels. BCFtools stats relit le VCF avant sa publication. | `variants.vcf`, `variants.stats.txt`, `echantillons.tsv` |
 | 8. Synthèse | MultiQC réunit les contrôles FastQC, les statistiques flagstat et les comptes de Sabre. | `multiqc_report.html`, `multiqc_report_data/` |
@@ -597,7 +606,8 @@ Les 48 échantillons ont contribué à l’appel conjoint. Les 6 023 enregistrem
 
 #### Fichiers à consulter
 
-- [FastQC du lot brut](results/FC20150701_1_fastqc.html) et 48 rapports après découpage générés localement dans `results/fastqc_post_trim/` pour examiner la qualité des lectures.
+- [FastQC du lot brut](results/FC20150701_1_fastqc.html) et [FastQC global après découpage](results/trimmed_fastqc.html). Le premier porte sur 250 000 lectures et le second sur les 97 201 lectures attribuées et conservées. La différence inclut donc le démultiplexage et le filtrage.
+- [Rapports par échantillon](results/fastqc_post_trim/), [statistiques d’alignement](results/alignment/), [données MultiQC](results/multiqc_report_data/) et [contrôles](results/qc/).
 - [Rapport MultiQC](results/multiqc_report.html) pour comparer les échantillons et consulter le bilan de démultiplexage. Ouvrir le fichier HTML dans un navigateur.
 - [Statut des échantillons](results/echantillons.tsv) pour vérifier les inclusions et exclusions.
 - [VCF du soja](results/variants.vcf) pour consulter les positions, les allèles de référence et alternatifs ainsi que les génotypes des 48 échantillons.

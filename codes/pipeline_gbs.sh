@@ -424,6 +424,18 @@ while IFS=$'\t' read -r _ sample <&4; do
     printf '%s\tinclus\n' "$sample" >>echantillons.tsv
 done 4<samples.tsv </dev/null
 
+# Rapport commun après découpage. Seul FastQC utilise la copie regroupée.
+if [[ -s "$bam_list" ]]; then
+    step "FastQC global après découpage"
+    (
+        tmp_qc=$(mktemp -d "$PWD/.fastqc.XXXXXX")
+        trap 'rm -f "$tmp_qc/trimmed.fastq"; rmdir "$tmp_qc"' EXIT
+        cat trimmed_reads/*.fastq >"$tmp_qc/trimmed.fastq"
+        fastqc --outdir . "$tmp_qc/trimmed.fastq"
+        test -s trimmed_fastqc.html
+    )
+fi
+
 # 5. Appeler conjointement les SNP et indels. Publier le VCF après lecture de contrôle.
 step "Appel de variants multi-échantillons"
 if [[ ! -s "$bam_list" ]]; then

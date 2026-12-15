@@ -31,3 +31,14 @@ soja.fna.gz
 !/data/Gmax_275_v2.0.fa.pac
 !/data/Gmax_275_v2.0.fa.sa
 !/data/glyma.Wm82.gnm2.ann1.RVB6.gene_models_main.gff3.gz
+!/log/fastqc_global.log
+!/results/fastqc_pre_trim/
+!/results/fastqc_post_trim/
+!/results/multiqc_report_data/
+results/multiqc_report_data/multiqc.log
+!/results/alignment/
+results/alignment/*
+!results/alignment/*.flagstat.txt
+!/results/qc/
+results/qc/*
+!results/qc/*.tsv

@@ -83,3 +83,7 @@ Le 15 décembre 2026, une nouvelle installation a été créée depuis [environm
 | Autres sorties | Tableaux d’impacts et d’annotations, statuts des échantillons, contrôle d’encodage et bilan Sabre identiques. Rapports MultiQC et SnpEff générés. |
 
 La reproduction confirme que les mêmes entrées et paramètres donnent les mêmes appels sur le Mac testé. Elle ne permet pas de déduire l’encodage d’origine ni de garantir une installation sur un autre système d’exploitation.
+
+## Contrôle global complémentaire
+
+Le [FastQC après découpage](results/trimmed_fastqc.html) a été généré à partir des 48 fichiers de lectures filtrées de l’analyse principale. Il réunit 97 201 lectures de 50 à 185 bases. Le [journal complémentaire](log/fastqc_global.log) consigne ce calcul réalisé après l’exécution initiale. Le script le reproduit désormais automatiquement. Ce rapport reste séparé de MultiQC pour éviter de compter deux fois les mêmes lectures.
