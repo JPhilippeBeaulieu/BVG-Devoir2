@@ -1,0 +1,367 @@
+
+[2026-12-15 10:08:54 EST] Vérification des entrées et des logiciels
+Sortie : ./exemples/sortie
++ ligne 150 | [[ 4 =~ ^[1-9][0-9]*$ ]]
++ ligne 150 | [[ 20 =~ ^[0-9]+$ ]]
++ ligne 150 | [[ 50 =~ ^[1-9][0-9]*$ ]]
++ ligne 150 | [[ 2 =~ ^[12]$ ]]
++ ligne 154 | tools=(sabre fastqc cutadapt bwa samtools bcftools multiqc)
++ ligne 155 | annotation=
++ ligne 156 | [[ -n '' ]]
++ ligne 162 | for tool in '"${tools[@]}"'
++ ligne 163 | command -v sabre
++ ligne 166 | command -v sabre
++ ligne 162 | for tool in '"${tools[@]}"'
++ ligne 163 | command -v fastqc
++ ligne 166 | command -v fastqc
++ ligne 162 | for tool in '"${tools[@]}"'
++ ligne 163 | command -v cutadapt
++ ligne 166 | command -v cutadapt
++ ligne 162 | for tool in '"${tools[@]}"'
++ ligne 163 | command -v bwa
++ ligne 166 | command -v bwa
++ ligne 162 | for tool in '"${tools[@]}"'
++ ligne 163 | command -v samtools
++ ligne 166 | command -v samtools
++ ligne 162 | for tool in '"${tools[@]}"'
++ ligne 163 | command -v bcftools
++ ligne 166 | command -v bcftools
++ ligne 162 | for tool in '"${tools[@]}"'
++ ligne 163 | command -v multiqc
++ ligne 166 | command -v multiqc
++ ligne 168 | for input in '"$reads"' '"$barcode_table"' '"$reference_input"'
++ ligne 169 | [[ -f ./exemples/entrees/test.fastq ]]
++ ligne 169 | [[ -r ./exemples/entrees/test.fastq ]]
++ ligne 169 | [[ -s ./exemples/entrees/test.fastq ]]
++ ligne 168 | for input in '"$reads"' '"$barcode_table"' '"$reference_input"'
++ ligne 169 | [[ -f ./exemples/entrees/lots.tsv ]]
++ ligne 169 | [[ -r ./exemples/entrees/lots.tsv ]]
++ ligne 169 | [[ -s ./exemples/entrees/lots.tsv ]]
++ ligne 168 | for input in '"$reads"' '"$barcode_table"' '"$reference_input"'
++ ligne 169 | [[ -f ./exemples/entrees/mini.fa ]]
++ ligne 169 | [[ -r ./exemples/entrees/mini.fa ]]
++ ligne 169 | [[ -s ./exemples/entrees/mini.fa ]]
++ ligne 172 | mkdir fastqc_pre_trim fastqc_post_trim demultiplexed trimmed_reads alignment reference
++ ligne 173 | printf 'FASTQ : %s\nTable : %s\nRéférence : %s\n' ./exemples/entrees/test.fastq ./exemples/entrees/lots.tsv ./exemples/entrees/mini.fa
+FASTQ : ./exemples/entrees/test.fastq
+Table : ./exemples/entrees/lots.tsv
+Référence : ./exemples/entrees/mini.fa
++ ligne 174 | printf 'Adaptateur=%s | CPU=%s | Phred=%s | Longueur minimale=%s | Ploïdie=%s\n' AGATCGGAA 4 20 50 2
+Adaptateur=AGATCGGAA | CPU=4 | Phred=20 | Longueur minimale=50 | Ploïdie=2
++ ligne 179 | step 'Validation de la table de barcodes'
++ ligne 127 | stage='Validation de la table de barcodes'
+++ ligne 128 | horodate
+++ ligne 125 | date '+%Y-%m-%d %H:%M:%S %Z'
++ ligne 128 | printf '\n[%s] %s\n' '2026-12-15 10:08:54 EST' 'Validation de la table de barcodes'
+
+[2026-12-15 10:08:54 EST] Validation de la table de barcodes
++ ligne 129 | printf '%s\n' 'Validation de la table de barcodes'
++ ligne 199 | awk '
+function reject(message) {
+    printf "Table de barcodes, ligne %d : %s\n", NR, message > "/dev/stderr"
+    exit 1
+}
+{ sub(/\r$/, "") }
+/^[[:space:]]*($|#)/ { next }
+{
+    barcode = toupper($1)
+    if (NF != 2 || barcode !~ /^[ACGT]+$/)
+        reject("format attendu : BARCODE fichier.fastq")
+    sample = $2
+    sub(/^.*\//, "", sample)
+    if (!sub(/\.(fastq|fq)(\.gz)?$/, "", sample) || sample !~ /^[A-Za-z0-9][A-Za-z0-9_.-]*$/)
+        reject("nom de fichier FASTQ invalide")
+    if (seen_barcode[barcode]++ || seen_sample[sample]++)
+        reject("barcode ou nom d’échantillon en double")
+    printf "%s\t%s\n", barcode, sample
+}
+' ./exemples/entrees/lots.tsv
++ ligne 200 | [[ ! -s samples.tsv ]]
++ ligne 204 | awk '{printf "%s\tdemultiplexed/%s.fastq\n", $1, $2}' samples.tsv
++ ligne 207 | step 'FastQC des lectures brutes'
++ ligne 127 | stage='FastQC des lectures brutes'
+++ ligne 128 | horodate
+++ ligne 125 | date '+%Y-%m-%d %H:%M:%S %Z'
++ ligne 128 | printf '\n[%s] %s\n' '2026-12-15 10:08:54 EST' 'FastQC des lectures brutes'
+
+[2026-12-15 10:08:54 EST] FastQC des lectures brutes
++ ligne 129 | printf '%s\n' 'FastQC des lectures brutes'
++ ligne 208 | fastqc --outdir fastqc_pre_trim ./exemples/entrees/test.fastq
+Started analysis of test.fastq
+Analysis complete for test.fastq
+Using Phred32 encoding your lowest quality is 41 could this file be Phred64 encoded?
+Using Phred32 encoding your lowest quality is 41 could this file be Phred64 encoded?
+Using Phred32 encoding your lowest quality is 41 could this file be Phred64 encoded?
+Using Phred32 encoding your lowest quality is 41 could this file be Phred64 encoded?
++ ligne 209 | cp fastqc_pre_trim/test_fastqc.html .
++ ligne 210 | step 'Démultiplexage avec Sabre'
++ ligne 127 | stage='Démultiplexage avec Sabre'
+++ ligne 128 | horodate
+++ ligne 125 | date '+%Y-%m-%d %H:%M:%S %Z'
++ ligne 128 | printf '\n[%s] %s\n' '2026-12-15 10:08:56 EST' 'Démultiplexage avec Sabre'
+
+[2026-12-15 10:08:56 EST] Démultiplexage avec Sabre
++ ligne 129 | printf '%s\n' 'Démultiplexage avec Sabre'
++ ligne 211 | sabre se -f ./exemples/entrees/test.fastq -b sabre_barcodes.tsv -u unknown.fastq
+
+Total FastQ records: 40
+
+FastQ records for barcode GGTTAC: 20
+FastQ records for barcode AACCTA: 20
+
+FastQ records with no barcode match: 0
+
+Number of mismatches allowed: 0
+
++ ligne 214 | step 'Indexation de la référence'
++ ligne 127 | stage='Indexation de la référence'
+++ ligne 128 | horodate
+++ ligne 125 | date '+%Y-%m-%d %H:%M:%S %Z'
++ ligne 128 | printf '\n[%s] %s\n' '2026-12-15 10:08:56 EST' 'Indexation de la référence'
+
+[2026-12-15 10:08:56 EST] Indexation de la référence
++ ligne 129 | printf '%s\n' 'Indexation de la référence'
++ ligne 215 | reference=reference/reference.fa
++ ligne 216 | [[ ./exemples/entrees/mini.fa == *.gz ]]
++ ligne 219 | cp ./exemples/entrees/mini.fa reference/reference.fa
++ ligne 222 | [[ -n '' ]]
++ ligne 229 | bwa index reference/reference.fa
+[bwa_index] Pack FASTA... 0.00 sec
+[bwa_index] Construct BWT for the packed sequence...
+[bwa_index] 0.00 seconds elapse.
+[bwa_index] Update BWT... 0.00 sec
+[bwa_index] Pack forward-only FASTA... 0.00 sec
+[bwa_index] Construct SA from BWT and Occ... 0.00 sec
+[main] Version: 0.7.19-r1273
+[main] CMD: bwa index reference/reference.fa
+[main] Real time: 0.001 sec; CPU: 0.003 sec
++ ligne 231 | samtools faidx reference/reference.fa
++ ligne 234 | bam_list=alignment/bams.txt
++ ligne 235 | :
++ ligne 236 | printf 'echantillon\tstatut\n'
++ ligne 237 | IFS='	'
++ ligne 237 | read -r _ sample
++ ligne 238 | raw=demultiplexed/Lot_A.fastq
++ ligne 239 | trimmed=trimmed_reads/Lot_A.fastq
++ ligne 240 | bam=alignment/Lot_A.sorted.bam
++ ligne 242 | step 'Lot_A — retrait de l’adaptateur, filtrage et contrôle FastQC'
++ ligne 127 | stage='Lot_A — retrait de l’adaptateur, filtrage et contrôle FastQC'
+++ ligne 128 | horodate
+++ ligne 125 | date '+%Y-%m-%d %H:%M:%S %Z'
++ ligne 128 | printf '\n[%s] %s\n' '2026-12-15 10:08:56 EST' 'Lot_A — retrait de l’adaptateur, filtrage et contrôle FastQC'
+
+[2026-12-15 10:08:56 EST] Lot_A — retrait de l’adaptateur, filtrage et contrôle FastQC
++ ligne 129 | printf '%s\n' 'Lot_A — retrait de l’adaptateur, filtrage et contrôle FastQC'
++ ligne 243 | [[ ! -s demultiplexed/Lot_A.fastq ]]
++ ligne 248 | cutadapt -j 4 -a AGATCGGAA -q 20 -m 50 -o trimmed_reads/Lot_A.fastq demultiplexed/Lot_A.fastq
+This is cutadapt 5.2 with Python 3.13.18
+Command line parameters: -j 4 -a AGATCGGAA -q 20 -m 50 -o trimmed_reads/Lot_A.fastq demultiplexed/Lot_A.fastq
+Processing single-end reads on 4 cores ...
+
+=== Summary ===
+
+Total reads processed:                      20
+Reads with adapters:                         0 (0.0%)
+
+== Read fate breakdown ==
+Reads that were too short:                   0 (0.0%)
+Reads written (passing filters):            20 (100.0%)
+
+Total basepairs processed:         2,000 bp
+Quality-trimmed:                       0 bp (0.0%)
+Total written (filtered):          2,000 bp (100.0%)
+
+=== Adapter 1 ===
+
+Sequence: AGATCGGAA; Type: regular 3'; Length: 9; Trimmed: 0 times
++ ligne 249 | [[ ! -s trimmed_reads/Lot_A.fastq ]]
++ ligne 254 | fastqc --outdir fastqc_post_trim trimmed_reads/Lot_A.fastq
+Started analysis of Lot_A.fastq
+Analysis complete for Lot_A.fastq
+Using Phred32 encoding your lowest quality is 41 could this file be Phred64 encoded?
+Using Phred32 encoding your lowest quality is 41 could this file be Phred64 encoded?
+Using Phred32 encoding your lowest quality is 41 could this file be Phred64 encoded?
+Using Phred32 encoding your lowest quality is 41 could this file be Phred64 encoded?
++ ligne 255 | step 'Lot_A — alignement BWA, tri, contrôle et indexation du BAM'
++ ligne 127 | stage='Lot_A — alignement BWA, tri, contrôle et indexation du BAM'
+++ ligne 128 | horodate
+++ ligne 125 | date '+%Y-%m-%d %H:%M:%S %Z'
++ ligne 128 | printf '\n[%s] %s\n' '2026-12-15 10:08:57 EST' 'Lot_A — alignement BWA, tri, contrôle et indexation du BAM'
+
+[2026-12-15 10:08:57 EST] Lot_A — alignement BWA, tri, contrôle et indexation du BAM
++ ligne 129 | printf '%s\n' 'Lot_A — alignement BWA, tri, contrôle et indexation du BAM'
++ ligne 256 | read_group='@RG\tID:Lot_A\tSM:Lot_A'
++ ligne 257 | bwa mem -t 4 -R '@RG\tID:Lot_A\tSM:Lot_A' reference/reference.fa trimmed_reads/Lot_A.fastq
++ ligne 258 | samtools sort -o alignment/Lot_A.sorted.bam -
+[M::bwa_idx_load_from_disk] read 0 ALT contigs
+[M::process] read 20 sequences (2000 bp)...
+[M::mem_process_seqs] Processed 20 reads in 0.001 CPU sec, 0.000 real sec
+[main] Version: 0.7.19-r1273
+[main] CMD: bwa mem -t 4 -R @RG\tID:Lot_A\tSM:Lot_A reference/reference.fa trimmed_reads/Lot_A.fastq
+[main] Real time: 0.001 sec; CPU: 0.004 sec
++ ligne 259 | samtools quickcheck -v alignment/Lot_A.sorted.bam
++ ligne 260 | samtools index -c alignment/Lot_A.sorted.bam
++ ligne 261 | samtools flagstat alignment/Lot_A.sorted.bam
+++ ligne 262 | samtools view -c -F 2308 alignment/Lot_A.sorted.bam
++ ligne 262 | mapped=20
++ ligne 263 | [[ 20 == 0 ]]
++ ligne 268 | printf '%s\n' alignment/Lot_A.sorted.bam
++ ligne 269 | printf '%s\tinclus\n' Lot_A
++ ligne 237 | IFS='	'
++ ligne 237 | read -r _ sample
++ ligne 238 | raw=demultiplexed/Lot_B.fastq
++ ligne 239 | trimmed=trimmed_reads/Lot_B.fastq
++ ligne 240 | bam=alignment/Lot_B.sorted.bam
++ ligne 242 | step 'Lot_B — retrait de l’adaptateur, filtrage et contrôle FastQC'
++ ligne 127 | stage='Lot_B — retrait de l’adaptateur, filtrage et contrôle FastQC'
+++ ligne 128 | horodate
+++ ligne 125 | date '+%Y-%m-%d %H:%M:%S %Z'
++ ligne 128 | printf '\n[%s] %s\n' '2026-12-15 10:08:57 EST' 'Lot_B — retrait de l’adaptateur, filtrage et contrôle FastQC'
+
+[2026-12-15 10:08:57 EST] Lot_B — retrait de l’adaptateur, filtrage et contrôle FastQC
++ ligne 129 | printf '%s\n' 'Lot_B — retrait de l’adaptateur, filtrage et contrôle FastQC'
++ ligne 243 | [[ ! -s demultiplexed/Lot_B.fastq ]]
++ ligne 248 | cutadapt -j 4 -a AGATCGGAA -q 20 -m 50 -o trimmed_reads/Lot_B.fastq demultiplexed/Lot_B.fastq
+This is cutadapt 5.2 with Python 3.13.18
+Command line parameters: -j 4 -a AGATCGGAA -q 20 -m 50 -o trimmed_reads/Lot_B.fastq demultiplexed/Lot_B.fastq
+Processing single-end reads on 4 cores ...
+
+=== Summary ===
+
+Total reads processed:                      20
+Reads with adapters:                         0 (0.0%)
+
+== Read fate breakdown ==
+Reads that were too short:                   0 (0.0%)
+Reads written (passing filters):            20 (100.0%)
+
+Total basepairs processed:         2,000 bp
+Quality-trimmed:                       0 bp (0.0%)
+Total written (filtered):          2,000 bp (100.0%)
+
+=== Adapter 1 ===
+
+Sequence: AGATCGGAA; Type: regular 3'; Length: 9; Trimmed: 0 times
++ ligne 249 | [[ ! -s trimmed_reads/Lot_B.fastq ]]
++ ligne 254 | fastqc --outdir fastqc_post_trim trimmed_reads/Lot_B.fastq
+Started analysis of Lot_B.fastq
+Analysis complete for Lot_B.fastq
+Using Phred32 encoding your lowest quality is 41 could this file be Phred64 encoded?
+Using Phred32 encoding your lowest quality is 41 could this file be Phred64 encoded?
+Using Phred32 encoding your lowest quality is 41 could this file be Phred64 encoded?
+Using Phred32 encoding your lowest quality is 41 could this file be Phred64 encoded?
++ ligne 255 | step 'Lot_B — alignement BWA, tri, contrôle et indexation du BAM'
++ ligne 127 | stage='Lot_B — alignement BWA, tri, contrôle et indexation du BAM'
+++ ligne 128 | horodate
+++ ligne 125 | date '+%Y-%m-%d %H:%M:%S %Z'
++ ligne 128 | printf '\n[%s] %s\n' '2026-12-15 10:08:59 EST' 'Lot_B — alignement BWA, tri, contrôle et indexation du BAM'
+
+[2026-12-15 10:08:59 EST] Lot_B — alignement BWA, tri, contrôle et indexation du BAM
++ ligne 129 | printf '%s\n' 'Lot_B — alignement BWA, tri, contrôle et indexation du BAM'
++ ligne 256 | read_group='@RG\tID:Lot_B\tSM:Lot_B'
++ ligne 257 | bwa mem -t 4 -R '@RG\tID:Lot_B\tSM:Lot_B' reference/reference.fa trimmed_reads/Lot_B.fastq
++ ligne 258 | samtools sort -o alignment/Lot_B.sorted.bam -
+[M::bwa_idx_load_from_disk] read 0 ALT contigs
+[M::process] read 20 sequences (2000 bp)...
+[M::mem_process_seqs] Processed 20 reads in 0.001 CPU sec, 0.000 real sec
+[main] Version: 0.7.19-r1273
+[main] CMD: bwa mem -t 4 -R @RG\tID:Lot_B\tSM:Lot_B reference/reference.fa trimmed_reads/Lot_B.fastq
+[main] Real time: 0.001 sec; CPU: 0.005 sec
++ ligne 259 | samtools quickcheck -v alignment/Lot_B.sorted.bam
++ ligne 260 | samtools index -c alignment/Lot_B.sorted.bam
++ ligne 261 | samtools flagstat alignment/Lot_B.sorted.bam
+++ ligne 262 | samtools view -c -F 2308 alignment/Lot_B.sorted.bam
++ ligne 262 | mapped=20
++ ligne 263 | [[ 20 == 0 ]]
++ ligne 268 | printf '%s\n' alignment/Lot_B.sorted.bam
++ ligne 269 | printf '%s\tinclus\n' Lot_B
++ ligne 237 | IFS='	'
++ ligne 237 | read -r _ sample
++ ligne 273 | step 'Appel de variants multi-échantillons'
++ ligne 127 | stage='Appel de variants multi-échantillons'
+++ ligne 128 | horodate
+++ ligne 125 | date '+%Y-%m-%d %H:%M:%S %Z'
++ ligne 128 | printf '\n[%s] %s\n' '2026-12-15 10:08:59 EST' 'Appel de variants multi-échantillons'
+
+[2026-12-15 10:08:59 EST] Appel de variants multi-échantillons
++ ligne 129 | printf '%s\n' 'Appel de variants multi-échantillons'
++ ligne 274 | [[ ! -s alignment/bams.txt ]]
++ ligne 278 | printf '*\t*\t*\tM\t%s\n*\t*\t*\tF\t%s\n' 2 2
++ ligne 279 | bcftools mpileup -Ou -f reference/reference.fa -b alignment/bams.txt
++ ligne 280 | bcftools call -mv --ploidy-file reference/ploidie.tsv -Ov -o variants.partial.vcf
+[mpileup] 2 samples in 2 input files
+[mpileup] maximum number of reads per input file set to -d 250
++ ligne 281 | bcftools stats variants.partial.vcf
++ ligne 282 | mv variants.partial.vcf variants.vcf
++ ligne 285 | [[ -n '' ]]
++ ligne 330 | step 'Rapport global MultiQC'
++ ligne 127 | stage='Rapport global MultiQC'
+++ ligne 128 | horodate
+++ ligne 125 | date '+%Y-%m-%d %H:%M:%S %Z'
++ ligne 128 | printf '\n[%s] %s\n' '2026-12-15 10:08:59 EST' 'Rapport global MultiQC'
+
+[2026-12-15 10:08:59 EST] Rapport global MultiQC
++ ligne 129 | printf '%s\n' 'Rapport global MultiQC'
++ ligne 331 | rapport ./exemples/sortie ./log/GBS_20261215_100854_99065.log
++ ligne 39 | cd ./exemples/sortie
++ ligne 40 | command -v multiqc
++ ligne 41 | [[ -s ./log/GBS_20261215_100854_99065.log ]]
++ ligne 41 | [[ -d fastqc_pre_trim ]]
++ ligne 41 | [[ -d fastqc_post_trim ]]
++ ligne 41 | [[ -d alignment ]]
++ ligne 43 | mkdir -p qc
++ ligne 55 | awk '
+        /^Total FastQ records:/ {total=$NF}
+        /^FastQ records with no barcode match:/ {unknown=$NF; found=1}
+        END {
+            if (!total || !found || unknown>total) exit 1
+            print "# id: sabre_gbs"
+            print "# section_name: Démultiplexage avec Sabre"
+            print "# plot_type: table"
+            print "Lot\tTotal\tAttribuées\tNon attribuées\tNon attribuées (%)"
+            printf "GBS\t%d\t%d\t%d\t%.2f\n",total,total-unknown,unknown,100*unknown/total
+        }
+    ' ./log/GBS_20261215_100854_99065.log
++ ligne 56 | multiqc --force --no-version-check --outdir . --filename multiqc_report.html --title 'Devoir 2 — Qualité des données GBS' fastqc_pre_trim fastqc_post_trim alignment/Lot_A.flagstat.txt alignment/Lot_B.flagstat.txt qc/sabre_mqc.tsv
+
+/// MultiQC 🔍 v1.35
+
+     update_config | Report title: Devoir 2 — Qualité des données GBS
+       file_search | Search path: ./exemples/sortie/fastqc_pre_trim
+       file_search | Search path: ./exemples/sortie/fastqc_post_trim
+       file_search | Search path: ./exemples/sortie/alignment/Lot_A.flagstat.txt
+       file_search | Search path: ./exemples/sortie/alignment/Lot_B.flagstat.txt
+       file_search | Search path: ./exemples/sortie/qc/sabre_mqc.tsv
+    custom_content | sabre_gbs: Found 1 samples (PlotType.TABLE)
+          samtools | Found 2 flagstat reports
+            fastqc | Found 3 reports
+     write_results | Data        : multiqc_report_data
+     write_results | Report      : multiqc_report.html
+           multiqc | MultiQC complete
++ ligne 59 | local data=multiqc_report_data
++ ligne 60 | [[ -d multiqc_report_data ]]
++ ligne 62 | [[ -s multiqc_report.html ]]
++ ligne 62 | [[ -s multiqc_report_data/multiqc_fastqc.txt ]]
++ ligne 62 | [[ -s multiqc_report_data/multiqc_samtools_flagstat.txt ]]
++ ligne 62 | [[ -s multiqc_report_data/multiqc_sabre_gbs.txt ]]
++ ligne 64 | printf 'Rapport : %s/multiqc_report.html\n' ./exemples/sortie
+Rapport : ./exemples/sortie/multiqc_report.html
++ ligne 332 | set +x
+
+[2026-12-15 10:09:01 EST] Bilan de l’analyse
+Échantillons inclus : 2 sur 2
+# id: sabre_gbs
+# section_name: Démultiplexage avec Sabre
+# plot_type: table
+Lot	Total	Attribuées	Non attribuées	Non attribuées (%)
+GBS	40	40	0	0.00
+SN	0	number of samples:	2
+SN	0	number of records:	1
+SN	0	number of no-ALTs:	0
+SN	0	number of SNPs:	1
+SN	0	number of MNPs:	0
+SN	0	number of indels:	0
+SN	0	number of others:	0
+SN	0	number of multiallelic sites:	0
+SN	0	number of multiallelic SNP sites:	0
+[2026-12-15 10:09:01 EST] SUCCÈS — durée totale 7 s
