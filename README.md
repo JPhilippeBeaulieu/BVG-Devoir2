@@ -8,7 +8,7 @@ Le [script Bash](codes/pipeline_gbs.sh) transforme un lot de lectures FASTQ en u
 
 [Wiki et journal de bord](WIKI.md) · [Rapport SnpEff](results/snpeff.html) · [VCF annoté](results/variants.annotated.vcf) · [Rapport MultiQC](results/multiqc_report.html) · [Fichier VCF](results/variants.vcf) · [Statistiques](results/variants.stats.txt) · [Journal](log/pipeline.log)
 
-Pour consulter les rapports HTML depuis GitHub, télécharger les fichiers puis les ouvrir dans un navigateur. Les lectures brutes du cours et le FASTA sont à placer dans `data/` avant de reproduire l’analyse complète. Le test synthétique est autonome.
+Pour consulter les rapports HTML depuis GitHub, télécharger les fichiers puis les ouvrir dans un navigateur. Le FASTQ est inclus. Après clonage, exécuter `bash data/recuperer_reference.sh` pour récupérer le [FASTA original](https://github.com/JPhilippeBeaulieu/BVG-Devoir2/releases/download/reference-v1/Gmax_275_v2.0.fa) et vérifier son empreinte. Le test synthétique est autonome.
 
 ## Sommaire
 
@@ -34,12 +34,14 @@ Devoir2/
 ├── codes/
 │   └── pipeline_gbs.sh               # Pipeline automatisé
 ├── data/
-│   ├── FC20150701_1.fq.gz            # Lectures brutes à ajouter localement
+│   ├── README.md                     # Accès aux données
+│   ├── recuperer_reference.sh         # Téléchargement et contrôle du FASTA
+│   ├── FC20150701_1.fq.gz            # Lectures brutes du soja
 │   ├── FC20150701_1.txt              # Table des 48 codes-barres
 │   ├── Wm82.a2.v1.gff3.gz            # Modèles de gènes adaptés au FASTA
 │   ├── annotation/ordre_reference.txt # Ordre des séquences du FASTA du devoir
 │   ├── annotation/identifiants.tsv   # Correspondance des séquences
-│   └── Gmax_275_v2.0.fa              # Génome de référence à ajouter localement
+│   └── Gmax_275_v2.0.fa              # FASTA téléchargé depuis la Release
 ├── exemples/
 │   ├── entrees/
 │   │   ├── test.fastq                # 40 lectures synthétiques
@@ -229,7 +231,13 @@ pwd
 ls README.md environment.yml codes/pipeline_gbs.sh
 ```
 
-Le clonage récupère les fichiers suivis dans Git. Si le FASTQ ou le génome sont absents, les récupérer dans les [ressources du cours](#préparer-les-fichiers-du-cours). Le petit jeu synthétique suffit pour vérifier l’installation.
+Le clone contient le FASTQ, la table des codes-barres et les modèles de gènes. Le [FASTA original de 949 Mio](https://github.com/JPhilippeBeaulieu/BVG-Devoir2/releases/download/reference-v1/Gmax_275_v2.0.fa) est hébergé sur GitHub dans la Release `reference-v1`. Depuis la racine du projet, avec Python 3 et curl disponibles, lancer cette commande avant l’analyse du soja.
+
+```bash
+bash data/recuperer_reference.sh
+```
+
+Cette commande vérifie aussi un FASTA déjà présent sans le remplacer. Le test synthétique reste autonome.
 
 ### Installation des logiciels
 
@@ -331,7 +339,7 @@ Le test a reproduit le génotype attendu pour chaque lot dans un environnement C
 L’archive d’index du cours ne contient pas le génome FASTA. Elle n’est pas utilisée pour l’analyse. Si `data/Gmax_275_v2.0.fa` est déjà présent, passer directement au contrôle des empreintes.
 
 <details>
-<summary>Récupération facultative du FASTA sur un autre ordinateur, uniquement si le fichier est absent</summary>
+<summary>Solution de repli via NCBI si la Release GitHub est inaccessible</summary>
 
 Le [génome NCBI GCA_000004515.4](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_000004515.4/) contient les mêmes 1 190 séquences que la référence locale. Le nom du fichier du cours diffère du nom de l’assemblage NCBI. La procédure ci-dessous reproduit les identifiants, l’ordre et les lignes de 60 bases du FASTA local. Elle a été testée dans un dossier indépendant. Le fichier reconstruit n’a pas servi à l’analyse du devoir.
 

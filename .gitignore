@@ -5,6 +5,9 @@
 README_files/
 README.html
 /data/*
+!/data/README.md
+!/data/recuperer_reference.sh
+!/data/FC20150701_1.fq.gz
 !/data/FC20150701_1.txt
 !/data/Wm82.a2.v1.gff3.gz
 !/data/annotation/
